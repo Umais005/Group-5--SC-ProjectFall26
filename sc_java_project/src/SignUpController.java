@@ -1,0 +1,58 @@
+import javax.swing.JFrame;
+
+/** Sign up validation (barricade): existence, limit/range and combination tests, then the domain. */
+class SignUpController {
+    private final SignUpModel model = new SignUpModel();
+
+    SignUpModel model() { return model; }
+
+    /** Account types offered at sign up: label shown to the user, and the role stored in the database. */
+    static final String[] ROLE_LABELS = {
+            "Resident (join a group later)",
+            "Group Member (join a group now)",
+            "Team Member (apply to a group's team now)",
+            "Group Leader (request a new group later)"};
+    static final String[] ROLES = {Status.R_USER, Status.R_MEMBER, Status.R_TEAM, Status.R_LEADER};
+
+    static boolean joinsGroup(String role) { return Status.R_MEMBER.equals(role) || Status.R_TEAM.equals(role); }
+
+    /** Returns null when everything is valid, otherwise the next thing to fix. */
+    String check(String name, String email, String phone, Area area, String password, String confirm,
+                 String role, Group group, String team) {
+        String n = Rules.clean(name), e = Rules.clean(email), p = Rules.clean(phone);
+        if (n.length() < 2) return "Next: enter your full name (2-50 letters).";
+        if (!Rules.PERSON_FINAL.matcher(n).matches()) return "Name may contain letters, spaces, . ' and - only.";
+        String contact = Rules.contactProblem(e, p);
+        if (contact != null) return "Next: " + contact;
+        if (area == null) return "Next: choose your neighborhood.";
+        if (role == null) return "Next: choose how you want to register.";
+        if (joinsGroup(role)) {
+            if (model.groupsIn(area).isEmpty()) return "There is no active group in " + area.areaName + " yet - register as a Resident or Group Leader.";
+            if (group == null) return "Next: choose the group to join.";
+            if (Status.R_TEAM.equals(role) && team == null) return "Next: choose the team to apply to.";
+        }
+        String pw = Rules.passwordProblem(password);
+        if (pw != null) return "Next: " + pw + ".";
+        if (!password.equals(confirm)) return "Next: the confirmation must match the password.";
+        return null;
+    }
+
+    Result signUp(String name, String email, String phone, Area area, String password, String confirm,
+                  String role, Group group, String team) {
+        String problem = check(name, email, phone, area, password, confirm, role, group, team);
+        if (problem != null) return Result.fail(problem);
+        String n = Rules.clean(name), e = Rules.clean(email), p = Rules.clean(phone);
+        try {
+            // DATABASE CONNECTION CODE: duplicate email / phone are looked up in the users table
+            if (model.emailTaken(e)) return Result.fail("An account with this email already exists.");
+            if (model.phoneTaken(p)) return Result.fail("An account with this phone number already exists.");
+            User u = model.register(n, e, p, area, password, role, joinsGroup(role) ? group : null, Status.R_TEAM.equals(role) ? team : null);
+            return Result.ok("Account created for " + u.name + " (ID " + u.userID + ") as " + (u.role) + ". You can log in now.", u);
+        } catch (RuntimeException ex) {
+            return Result.fail("System error: " + ex.getMessage());
+        }
+    }
+
+    void openLogin(JFrame from) { Navigator.login(from); }
+    void back(JFrame from) { Navigator.welcome(from); }
+}
