@@ -9,6 +9,7 @@ import model.Events.Event;
 import model.Result;
 import model.Rules;
 import model.Support.Access;
+import model.Groups.Group;
 import model.Support.Session;
 import model.Support.Status;
 import model.Users.GroupMember;
@@ -18,12 +19,13 @@ import model.Users.User;
 public class EventRegistrationView extends FunctionPanel {
     private final EventRegistrationController controller = new EventRegistrationController();
     private final JPanel form = new JPanel(new GridBagLayout()), card = new JPanel(new GridBagLayout()), buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-    private final JTextField txtMember = InputKit.readOnly(28), txtGroup = InputKit.readOnly(28), txtDate = InputKit.readOnly(28), txtFee = InputKit.readOnly(28);
+    private final JTextField txtMember = InputKit.readOnly(28), txtDate = InputKit.readOnly(28), txtFee = InputKit.readOnly(28);
     private final JComboBox<Event> comboEvent = new JComboBox<>();
     private final JTextField txtEmail = InputKit.field(28, 60, Rules.EMAIL_TYPING), txtPhone = InputKit.field(28, 13, Rules.PHONE_TYPING);
     private final JRadioButton rbCard = new JRadioButton(Status.CARD), rbCash = new JRadioButton(Status.CASH);
     private final JTextField txtCard = InputKit.field(20, 16, Rules.DIGITS_16), txtCvv = InputKit.field(5, 3, Rules.DIGITS_3);
     private final JComboBox<Integer> comboMonth = new JComboBox<>(), comboYear = new JComboBox<>();
+    private final JComboBox<Group> comboGroup = new JComboBox<>();
     private final JCheckBox chkFail = new JCheckBox("Demo: simulate insufficient funds");
     private final JButton btnPay = new JButton("Register and pay"), btnCancel = new JButton("Cancel");
     private final JLabel lblHint = InputKit.hintLabel();
@@ -32,11 +34,13 @@ public class EventRegistrationView extends FunctionPanel {
         super("Pick an event of your group and pay the registration fee");
         User u = Session.current;
         txtMember.setText(u.name);
-        txtGroup.setText(Access.inGroup(u) ? ((GroupMember) u).group.groupName : "");
+        if (Access.inGroup(u)) {   // joined groups, the active one (chosen in My Groups) is pre-selected
+            for (Group jg : ((GroupMember) u).groups) comboGroup.addItem(jg);
+            comboGroup.setSelectedItem(((GroupMember) u).group);
+        }
         txtEmail.setText(u.hasEmail() ? u.getEmail() : "");
         txtPhone.setText(u.phoneNo);
-        for (Event e : controller.events()) comboEvent.addItem(e);   // DEFINED IN: controller/EventRegistrationController.java -> EventRegistrationController.events()
-        comboEvent.setSelectedIndex(-1);
+        reloadEvents();
         comboMonth.addItem(null);
         for (int m = 1; m <= 12; m++) comboMonth.addItem(m);
         comboYear.addItem(null);
@@ -48,7 +52,7 @@ public class EventRegistrationView extends FunctionPanel {
         GridBagConstraints g = InputKit.gbc();
         int r = 0;
         InputKit.addRow(form, g, r++, "Member [system retrieved]:", txtMember);
-        InputKit.addRow(form, g, r++, "Group [system retrieved]:", txtGroup);
+        InputKit.addRow(form, g, r++, "Group* (joined groups):", comboGroup);
         InputKit.addRow(form, g, r++, "Event* (open for registration):", comboEvent);
         InputKit.addRow(form, g, r++, "Event date [system retrieved]:", txtDate);
         InputKit.addRow(form, g, r++, "Fee [system calculated]:", txtFee);
@@ -85,6 +89,7 @@ public class EventRegistrationView extends FunctionPanel {
         body.add(south, BorderLayout.SOUTH);
 
         comboEvent.addActionListener(e -> eventChanged());
+        comboGroup.addActionListener(e -> reloadEvents());
         rbCard.addActionListener(e -> update());
         rbCash.addActionListener(e -> update());
         comboMonth.addActionListener(e -> update());
@@ -104,6 +109,13 @@ public class EventRegistrationView extends FunctionPanel {
             btnPay.setEnabled(false);
             Theme.setHint(lblHint, "There are no events open for your registration.", false);
         } else update();
+    }
+
+    /** Events open for registration in the selected group. */
+    private void reloadEvents() {
+        comboEvent.removeAllItems();
+        for (Event e : controller.events((Group) comboGroup.getSelectedItem())) comboEvent.addItem(e);   // DEFINED IN: controller/EventRegistrationController.java -> EventRegistrationController.events()
+        comboEvent.setSelectedIndex(-1);
     }
 
     private void eventChanged() {

@@ -10,6 +10,7 @@ import model.Rules;
 import model.Services.CardDetails;
 import model.Services.PaymentFailedException;
 import model.Support.Access;
+import model.Groups.Group;
 import model.Support.Session;
 import model.Support.Status;
 import model.Users.GroupMember;
@@ -26,7 +27,7 @@ public class EventRegistrationController {
 
     public GroupMember me() { return (GroupMember) Session.current; }
     // CALLED FROM: view/EventRegistrationView.java -> EventRegistrationView constructor
-    public List<Event> events() { return allowed() ? model.openEvents(me()) : new java.util.ArrayList<>(); }   // DEFINED IN: model/EventRegistrationModel.java -> EventRegistrationModel.openEvents()
+    public List<Event> events(Group g) { return allowed() && g != null && me().isInGroup(g) ? model.openEvents(me(), g) : new java.util.ArrayList<>(); }   // DEFINED IN: model/EventRegistrationModel.java -> EventRegistrationModel.openEvents()
     // CALLED FROM: view/EventRegistrationView.java -> EventRegistrationView constructor
     public boolean isFree(Event e) { return e != null && e.eventFee.signum() == 0; }
     // CALLED FROM: view/EventRegistrationView.java -> EventRegistrationView constructor

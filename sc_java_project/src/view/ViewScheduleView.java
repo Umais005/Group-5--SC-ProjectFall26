@@ -11,6 +11,8 @@ import model.Events.Event;
 import model.Events.Schedule;
 import model.Groups.Group;
 import model.Result;
+import model.Support.Access;
+import model.Users.GroupMember;
 import model.Support.Session;
 import model.Users.User;
 
@@ -80,6 +82,7 @@ public class ViewScheduleView extends FunctionPanel {
         User u = Session.current;
         txtUser.setText(u.name + " - " + u.role);
         for (Group g : controller.model().groupsOf(u)) comboGroup.addItem(g);   // DEFINED IN: controller/EventScheduleController.java -> ViewScheduleController.model()
+        if (Access.inGroup(u)) comboGroup.setSelectedItem(((GroupMember) u).group);   // the active group chosen in My Groups
         boolean ok = controller.allowed();   // DEFINED IN: controller/EventScheduleController.java -> ViewScheduleController.allowed()
         comboGroup.setEnabled(ok);
         comboEvent.setEnabled(ok);

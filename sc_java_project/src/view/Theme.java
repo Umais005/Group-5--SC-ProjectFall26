@@ -11,18 +11,30 @@ import java.awt.geom.Path2D;
 
 /**
  * All visual styling lives here (and at the end of each view file), never inside the layout code.
- * Look and feel follows the Eco-Drive login screen (green gradient, hills, translucent card)
- * and the template (dark green header bar with a logo tab).
+ * Earthy, warm palette: white, cream, woody brown and forest green. Main screens use a wood-brown sidebar
+ * (see ScreenFrame); the welcome / login screens keep the hills artwork in the same colours.
  */
 public final class Theme {
-    public static final Color DARK = new Color(27, 94, 32), MID = new Color(46, 125, 50), LIGHT = new Color(102, 187, 106),
-            PALE = new Color(200, 230, 201), EDGE = new Color(129, 199, 132), BAR = new Color(0, 81, 43),
-            INK = new Color(40, 60, 40), WARN = new Color(160, 60, 0), BAD = new Color(183, 28, 28),
-            FIELD_OFF = new Color(232, 238, 232), FIELD_RO = new Color(242, 247, 242);
+    public static final Color DARK = new Color(38, 78, 55), MID = new Color(58, 110, 76), LIGHT = new Color(128, 160, 112),
+            PALE = new Color(232, 222, 200), EDGE = new Color(214, 200, 172), BAR = new Color(94, 66, 46),
+            INK = new Color(66, 48, 38), WARN = new Color(166, 98, 28), BAD = new Color(160, 52, 40),
+            FIELD_OFF = new Color(236, 230, 218), FIELD_RO = new Color(245, 240, 230),
+            CREAM = new Color(250, 245, 234), SAND = new Color(222, 205, 175), WOOD_DARK = new Color(74, 52, 36);
     public static final Font BASE = new Font("SansSerif", Font.PLAIN, 13);
     public static final Font BOLD = new Font("SansSerif", Font.BOLD, 13);
     public static final Font NOTE = new Font("SansSerif", Font.ITALIC, 12);
     public static final Font TITLE = new Font("SansSerif", Font.BOLD, 24);
+
+    static {   // tab content must show the cream workspace, not the default light-blue Swing panel
+        UIManager.put("TabbedPane.contentOpaque", Boolean.FALSE);
+        UIManager.put("TabbedPane.contentAreaColor", CREAM);
+        UIManager.put("TabbedPane.selected", CREAM);
+        UIManager.put("TabbedPane.borderHightlightColor", EDGE);
+        UIManager.put("TabbedPane.darkShadow", EDGE);
+        UIManager.put("TabbedPane.light", EDGE);
+        UIManager.put("TabbedPane.shadow", EDGE);
+        UIManager.put("TabbedPane.focus", CREAM);
+    }
 
     private Theme() { }
 
@@ -30,6 +42,8 @@ public final class Theme {
     public static void primary(AbstractButton b) { b.putClientProperty("variant", "primary"); }
     public static void danger(AbstractButton b) { b.putClientProperty("variant", "danger"); }
     public static void nav(AbstractButton b) { b.putClientProperty("variant", "nav"); }
+    /** Sidebar entry; the selected one is drawn as a cream pill. */
+    public static void side(AbstractButton b, boolean selected) { b.putClientProperty("variant", selected ? "sideOn" : "side"); }
     public static void big(AbstractButton b) { b.putClientProperty("variant", "tile"); }
     public static void title(JLabel l) { l.putClientProperty("variant", "title"); }
     public static void note(JLabel l) { l.putClientProperty("variant", "note"); }
@@ -114,7 +128,7 @@ public final class Theme {
         t.setCaretColor(DARK);
         t.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(EDGE, 1, true), BorderFactory.createEmptyBorder(4, 8, 4, 8)));
-        t.setDisabledTextColor(new Color(110, 120, 110));
+        t.setDisabledTextColor(new Color(140, 128, 112));
         refreshTextColors(t);
         if (!Boolean.TRUE.equals(t.getClientProperty("themeListener"))) {
             t.putClientProperty("themeListener", Boolean.TRUE);
@@ -138,7 +152,7 @@ public final class Theme {
         t.setFillsViewportHeight(true);
         JTableHeader h = t.getTableHeader();
         h.setFont(BOLD);
-        h.setBackground(MID);
+        h.setBackground(BAR);
         h.setForeground(Color.WHITE);
         h.setReorderingAllowed(false);
     }
@@ -150,6 +164,8 @@ public final class Theme {
         else if ("danger".equals(v)) bg = BAD;
         else if ("nav".equals(v)) bg = new Color(0, 0, 0, 0);
         else if ("tile".equals(v)) bg = MID;
+        else if ("side".equals(v)) bg = new Color(0, 0, 0, 0);
+        else if ("sideOn".equals(v)) { bg = CREAM; fg = DARK; }
         else {
             bg = PALE;
             fg = DARK;
@@ -165,6 +181,11 @@ public final class Theme {
         b.setRolloverEnabled(true);
         b.setBorder("tile".equals(v) ? BorderFactory.createEmptyBorder(16, 14, 16, 14) : BorderFactory.createEmptyBorder(8, 16, 8, 16));
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (v != null && v.startsWith("side")) {
+            b.setForeground(fg.equals(Color.WHITE) ? CREAM : fg);
+            b.setHorizontalAlignment(SwingConstants.LEFT);
+            b.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+        }
     }
 
     /** Flat rounded button that also looks right when disabled. */
@@ -176,7 +197,7 @@ public final class Theme {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             Color bg = b.getBackground();
             ButtonModel m = b.getModel();
-            if (!b.isEnabled()) bg = new Color(205, 214, 205);
+            if (!b.isEnabled()) bg = new Color(222, 214, 198);
             else if (m.isPressed()) bg = bg.getAlpha() == 0 ? new Color(255, 255, 255, 70) : bg.darker();
             else if (m.isRollover()) bg = bg.getAlpha() == 0 ? new Color(255, 255, 255, 40) : (bg.equals(PALE) ? EDGE : LIGHT.darker());
             g2.setColor(bg);
@@ -190,7 +211,7 @@ public final class Theme {
             Graphics2D g2 = (Graphics2D) g;
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g2.setFont(b.getFont());
-            g2.setColor(b.isEnabled() ? b.getForeground() : new Color(125, 135, 125));
+            g2.setColor(b.isEnabled() ? b.getForeground() : new Color(150, 140, 125));
             FontMetrics fm = g2.getFontMetrics();
             g2.drawString(text, textRect.x, textRect.y + fm.getAscent());
         }
@@ -205,13 +226,13 @@ public final class Theme {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             int w = getWidth(), h = getHeight();
-            g2.setPaint(new GradientPaint(0, 0, new Color(178, 223, 219), 0, h, new Color(232, 245, 233)));
+            g2.setPaint(new GradientPaint(0, 0, new Color(240, 228, 204), 0, h, new Color(252, 248, 238)));
             g2.fillRect(0, 0, w, h);
-            g2.setColor(new Color(255, 249, 196, 180));
+            g2.setColor(new Color(255, 236, 190, 200));
             g2.fillOval(w - 220, 110, 110, 110);
-            hill(g2, w, h, 0.55, 80, new Color(129, 199, 132));
-            hill(g2, w, h, 0.68, -60, new Color(76, 175, 80));
-            hill(g2, w, h, 0.82, 50, new Color(46, 125, 50));
+            hill(g2, w, h, 0.55, 80, new Color(196, 184, 150));
+            hill(g2, w, h, 0.68, -60, new Color(132, 150, 104));
+            hill(g2, w, h, 0.82, 50, new Color(58, 110, 76));
             g2.dispose();
         }
 
@@ -236,7 +257,7 @@ public final class Theme {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(new Color(255, 255, 255, 235));
+            g2.setColor(new Color(255, 252, 245, 240));
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 25, 25);
             g2.dispose();
         }

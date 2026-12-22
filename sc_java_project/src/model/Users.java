@@ -86,7 +86,8 @@ public final class Users {
 
     /** Group Member: belongs to at most one Group and observes the events of that group. */
     public static class GroupMember extends User implements EventObserver {
-        public Group group;                                            // association: member -> group (0..1)
+        public Group group;                                            // the ACTIVE group (selected in the My Groups tab)
+        public final java.util.List<Group> groups = new java.util.ArrayList<>();   // all joined groups (same area), 1..*
 
         public GroupMember(Integer userID, String name, String email, String phoneNo, String password, Area area) {
             super(userID, name, email, phoneNo, Status.R_MEMBER, password, area);
@@ -100,7 +101,11 @@ public final class Users {
             super(userID, name, email, phoneNo, role, password, area);
         }
 
-        public boolean isInGroup(Group g) { return group != null && g != null && group.groupID.equals(g.groupID); }
+        public boolean isInGroup(Group g) {
+            if (g == null) return false;
+            for (Group x : groups) if (x.groupID.equals(g.groupID)) return true;
+            return group != null && group.groupID.equals(g.groupID);
+        }
         public void joinGroup(Group g) { g.addMember(this); }
 
         @Override

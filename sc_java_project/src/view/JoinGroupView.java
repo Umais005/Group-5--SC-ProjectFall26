@@ -7,6 +7,7 @@ import controller.JoinGroupController;
 import model.Groups.Group;
 import model.Result;
 import model.Rules;
+import model.Support.Access;
 import model.Support.Session;
 import model.Support.Status;
 import model.Users.User;
@@ -39,6 +40,8 @@ public class JoinGroupView extends FunctionPanel {
         bg.add(rbMember);
         bg.add(rbTeam);
         comboTeam.setSelectedIndex(-1);
+        boolean existingMember = Access.joinedMember(u);   // members joining one more group keep their role
+        rbTeam.setEnabled(!existingMember);
         GridBagConstraints g = InputKit.gbc();
         int r = 0;
         InputKit.addRow(form, g, r++, "Name [system retrieved]:", txtName);
@@ -84,7 +87,7 @@ public class JoinGroupView extends FunctionPanel {
     }
 
     private void update() {
-        comboTeam.setEnabled(rbTeam.isSelected());
+        comboTeam.setEnabled(rbTeam.isSelected() && rbTeam.isEnabled());
         String hint = controller.check((Group) comboGroup.getSelectedItem(), role(), (String) comboTeam.getSelectedItem(), txtEmail.getText(), txtPhone.getText());   // DEFINED IN: controller/JoinGroupController.java -> JoinGroupController.check()
         btnJoin.setEnabled(hint == null);
         Theme.setHint(lblHint, hint == null ? "Ready: click 'Join group'." : hint, hint == null);

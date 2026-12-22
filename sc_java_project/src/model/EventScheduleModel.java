@@ -19,7 +19,7 @@ public final class EventScheduleModel {
     public static class ViewScheduleModel {
         public List<Group> groupsOf(User u) {
             List<Group> list = new ArrayList<>();
-            if (Access.inGroup(u)) list.add(((GroupMember) u).group);
+            if (Access.inGroup(u)) list.addAll(((GroupMember) u).groups);   // every joined group
             return list;
         }
 
