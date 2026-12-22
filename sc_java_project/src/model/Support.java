@@ -107,6 +107,10 @@ public final class Support {
 
     /** Role based access rules (pre-conditions of the use cases). */
     public static final class Access {
+        /** A Group Member / Team Member (not the leader): may belong to several groups of the same area. */
+        public static boolean joinedMember(User u) { return u instanceof GroupMember && !(u instanceof GroupLeader); }
+        /** Users who may join a group: users without a group, and members who want another group of their area. */
+        public static boolean canJoin(User u) { return plainUser(u) || joinedMember(u); }
         public static boolean inGroup(User u) { return u instanceof GroupMember && ((GroupMember) u).group != null; }
         public static boolean activeLeader(User u) { return u instanceof GroupLeader && inGroup(u) && ((GroupLeader) u).group.isActive(); }
         public static boolean teamMember(User u) { return u instanceof TeamMember && inGroup(u); }

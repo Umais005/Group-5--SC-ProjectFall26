@@ -92,8 +92,9 @@ public class EcoDriveFacade {
     public List<Group> getActiveGroups(Area area) { return area == null ? new ArrayList<Group>() : area.activeGroups(); }
     // CALLED FROM: model/JoinGroupModel.java -> JoinGroupModel.join()
     public JoinResult joinGroup(User user, Group group, String role, String teamName, String email, String phone) {
-        assert Access.plainUser(user) : "Only a user without a group can join";
+        assert Access.canJoin(user) : "Only a user without a group or a member can join";
         assert group != null && group.isActive() : "Group must be active";
+        if (Access.joinedMember(user)) return joinAnotherGroup((GroupMember) user, group);
         String conflict = db.contactConflict(user, email, phone);   // DEFINED IN: model/DBFacade.java -> DBFacade.contactConflict()
         if (conflict != null) throw new IllegalStateException(conflict);
         return db.inTransaction(() -> {   // DEFINED IN: model/DBFacade.java -> DBFacade.inTransaction()
@@ -102,6 +103,7 @@ public class EcoDriveFacade {
             db.replaceUser(user, gm);   // DEFINED IN: model/DBFacade.java -> DBFacade.replaceUser()
             group.addMember(gm);
             db.saveUser(gm);                                        // UPDATE users: role, group and contact   // DEFINED IN: model/DBFacade.java -> DBFacade.saveUser()
+            db.insertMembership(gm, group);   // DEFINED IN: model/DBFacade.java -> DBFacade.insertMembership()
             TeamApplication app = null;
             String text;
             if (Status.R_TEAM.equals(role)) {
@@ -115,6 +117,29 @@ public class EcoDriveFacade {
             gm.receive(text);
             return new JoinResult(gm, app, via);
         });
+    }
+
+    /** A Group / Team Member joins one more group of the same area; the active group stays as it is. */
+    private JoinResult joinAnotherGroup(GroupMember gm, Group group) {
+        if (gm.isInGroup(group)) throw new IllegalStateException("You already belong to this group.");
+        if (gm.area == null || group.area == null || !gm.area.areaID.equals(group.area.areaID))
+            throw new IllegalStateException("You can only join groups of your own area (" + (gm.area == null ? "-" : gm.area.areaName) + ").");
+        return db.inTransaction(() -> {
+            group.addMember(gm);
+            db.insertMembership(gm, group);   // DEFINED IN: model/DBFacade.java -> DBFacade.insertMembership()
+            String text = "You joined " + group.groupName + " as a " + gm.role + ".";
+            String via = notifier.send(gm.hasEmail() ? gm.getEmail() : null, gm.phoneNo, text);
+            gm.receive(text);
+            return new JoinResult(gm, null, via);
+        });
+    }
+
+    /** My Groups tab: the chosen joined group becomes the active group used by the other tabs. */
+    // CALLED FROM: model/JoinGroupModel.java -> MyGroupsModel.select()
+    public void selectGroup(GroupMember m, Group g) {
+        assert m.isInGroup(g) : "Only a joined group can be selected";
+        m.group = g;
+        db.saveUser(m);   // users.group_id = the active group   // DEFINED IN: model/DBFacade.java -> DBFacade.saveUser()
     }
 
     // ---------------- establish framework ----------------
@@ -516,14 +541,19 @@ public class EcoDriveFacade {
             }
             g.retire(reason);
             for (GroupMember m : new ArrayList<>(g.members)) {
+                g.removeMember(m);
+                db.deleteMembership(m, g);   // DEFINED IN: model/DBFacade.java -> DBFacade.deleteMembership()
                 if (m == leader) {
-                    g.removeMember(m);
                     db.saveUser(m);                     // leader keeps the role, group is cleared   // DEFINED IN: model/DBFacade.java -> DBFacade.saveUser()
+                    continue;
+                }
+                if (!m.groups.isEmpty()) {              // member of other groups too: stays a member, another group becomes active
+                    m.receive("Group '" + g.groupName + "' was retired by its leader. Your active group is now '" + m.group.groupName + "'.");
+                    db.saveUser(m);   // DEFINED IN: model/DBFacade.java -> DBFacade.saveUser()
                     continue;
                 }
                 m.receive("Group '" + g.groupName + "' was retired by its leader. You can join another group.");
                 User plain = new User(m, Status.R_USER);
-                g.removeMember(m);
                 db.replaceUser(m, plain);   // DEFINED IN: model/DBFacade.java -> DBFacade.replaceUser()
                 db.saveUser(plain);                     // UPDATE users: role User, no group   // DEFINED IN: model/DBFacade.java -> DBFacade.saveUser()
             }

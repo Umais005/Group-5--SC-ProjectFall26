@@ -7,6 +7,8 @@ import java.util.function.Supplier;
 import model.Support.Access;
 import model.Support.Session;
 import model.Users.User;
+import view.MyGroupsView;
+import view.ScreenFrame;
 import view.AddAreaView;
 import view.CreateScheduleView;
 import view.DashboardView;
@@ -82,8 +84,9 @@ public final class Navigator {
                 fn("Event Validation", "Site Admin", Access::admin, EventValidationView::new)));
         SCREENS.add(new ScreenSpec("Leader Board", "See where your group stands",
                 fn("Leader Board", "Members of a group", Access::inGroup, LeaderBoardView::new)));
-        SCREENS.add(new ScreenSpec("Join Group", "Join a group of your neighborhood",
-                fn("Join Group", "Registered user who is not in a group yet", Access::plainUser, JoinGroupView::new)));
+        SCREENS.add(new ScreenSpec("Groups", "See the groups you belong to, choose the active one, or join another group of your area",
+                fn("My Groups", "Group Members and Team Members", Access::joinedMember, MyGroupsView::new),
+                fn("Join Group", "Registered users without a group, Group Members and Team Members", Access::canJoin, JoinGroupView::new)));
         SCREENS.add(new ScreenSpec("View Past Events", "History of events that have ended",
                 fn("View Past Events", "Every registered user", Access::loggedIn, ViewPastEventsView::new)));
         SCREENS.add(new ScreenSpec("View Past Groups", "History of groups that have been retired",
@@ -91,6 +94,11 @@ public final class Navigator {
     }
     // CALLED FROM: controller/DashboardController.java -> DashboardController.open()
     public static void show(javax.swing.JFrame current, javax.swing.JFrame next) {
+        if (current instanceof ScreenFrame) current = ((ScreenFrame) current).shell();   // the window that is really on screen
+        if (current instanceof ScreenFrame && next instanceof ScreenFrame) {
+            ((ScreenFrame) current).adopt((ScreenFrame) next);   // main screens switch inside the same window
+            return;
+        }
         next.setVisible(true);
         if (current != null) current.dispose();
     }

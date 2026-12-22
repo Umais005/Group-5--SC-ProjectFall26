@@ -43,7 +43,7 @@ public class WelcomeView extends CardFrame {
         lblTitle.setFont(new Font("SansSerif", Font.BOLD, 30));
         lblTitle.setForeground(Theme.DARK);
         lblDesc.setFont(Theme.BASE);
-        lblDesc.setForeground(new Color(60, 80, 60));
+        lblDesc.setForeground(Theme.INK);
         Theme.note(lblStats);
         Theme.primary(btnLogin);
         Theme.apply(lblStats);

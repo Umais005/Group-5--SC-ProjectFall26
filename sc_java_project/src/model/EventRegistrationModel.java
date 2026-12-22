@@ -6,15 +6,16 @@ import model.Events.Event;
 import model.Registrations.Registration;
 import model.Services.CardDetails;
 import model.Services.ThirdPartyPaymentGateway;
+import model.Groups.Group;
 import model.Support.Session;
 import model.Users.GroupMember;
 
 /** Registration for an event: domain access. Card data is passed through to the gateway adapter and never stored. */
 public class EventRegistrationModel {
     // CALLED FROM: controller/EventRegistrationController.java -> EventRegistrationController.events()
-    public List<Event> openEvents(GroupMember m) {
+    public List<Event> openEvents(GroupMember m, Group g) {
         List<Event> list = new ArrayList<>();
-        for (Event e : Session.facade.getEventsForGroup(m.group)) {   // DEFINED IN: model/EcoDriveFacade.java -> EcoDriveFacade.getEventsForGroup()
+        for (Event e : Session.facade.getEventsForGroup(g)) {   // DEFINED IN: model/EcoDriveFacade.java -> EcoDriveFacade.getEventsForGroup()
             if (e.canRegister() && !e.isRegisteredBy(m)) list.add(e);
         }
         return list;

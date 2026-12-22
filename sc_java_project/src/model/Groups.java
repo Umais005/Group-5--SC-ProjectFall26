@@ -93,14 +93,16 @@ public final class Groups {
         public void addMember(GroupMember m) {
             if (!members.contains(m)) {
                 members.add(m);
-                m.group = this;
+                if (!m.groups.contains(this)) m.groups.add(this);
+                if (m.group == null) m.group = this;   // the first group joined becomes the active one
                 for (Event e : events) e.attach(m);
             }
         }
 
         public void removeMember(GroupMember m) {
             members.remove(m);
-            m.group = null;
+            m.groups.remove(this);
+            if (m.group == this) m.group = m.groups.isEmpty() ? null : m.groups.get(0);
             for (Event e : events) e.detach(m);
         }
 

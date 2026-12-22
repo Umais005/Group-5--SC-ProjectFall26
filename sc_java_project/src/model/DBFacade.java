@@ -227,8 +227,13 @@ public class DBFacade {
                 users.add(u);
                 userById.put(u.userID, u);
             }
-            for (Object[] m : memberOf) {
+            for (Object[] m : memberOf) {   // users.group_id = the active group: added first, so it stays the active one
                 if (m[0] instanceof GroupMember && groupById.containsKey(m[1])) groupById.get(m[1]).addMember((GroupMember) m[0]);
+            }
+            for (Object[] m : query("SELECT user_id, group_id FROM group_members ORDER BY user_id, group_id",   // all other joined groups
+                    rs -> new Object[]{rs.getInt("user_id"), rs.getInt("group_id")})) {
+                User mu = userById.get(m[0]);
+                if (mu instanceof GroupMember && groupById.containsKey(m[1]) && !groupById.get(m[1]).isRetired()) groupById.get(m[1]).addMember((GroupMember) mu);
             }
             for (Map.Entry<Integer, Integer> e : leaderOf.entrySet()) {
                 User l = userById.get(e.getValue());
@@ -446,6 +451,15 @@ public class DBFacade {
     }
 
     private static String teamOf(User u) { return u instanceof TeamMember ? ((TeamMember) u).teamName : null; }
+    /** Joining a group: INSERT INTO group_members (a member can belong to several groups of one area). */
+    public void insertMembership(GroupMember m, Group g) {
+        update("INSERT IGNORE INTO group_members (user_id, group_id) VALUES (?, ?)", m.userID, g.groupID);
+    }
+
+    public void deleteMembership(GroupMember m, Group g) {
+        update("DELETE FROM group_members WHERE user_id = ? AND group_id = ?", m.userID, g.groupID);
+    }
+
     private static Integer groupOf(User u) { return u instanceof GroupMember ? idOf(((GroupMember) u).group) : null; }
     // CALLED FROM: model/EcoDriveFacade.java -> EcoDriveFacade.decideGroupRequest()
     public void insertGroup(Group g) {

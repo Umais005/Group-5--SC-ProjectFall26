@@ -53,6 +53,16 @@ CREATE TABLE `groups` (
 
 ALTER TABLE users ADD CONSTRAINT fk_user_group FOREIGN KEY (group_id) REFERENCES `groups`(group_id);
 
+-- Screens: Groups (My Groups, Join Group). A Group / Team Member can belong to several groups of ONE area.
+-- users.group_id is the ACTIVE group (chosen in My Groups); this table lists every joined group.
+CREATE TABLE group_members (
+    user_id  INT NOT NULL,
+    group_id INT NOT NULL,
+    PRIMARY KEY (user_id, group_id),
+    CONSTRAINT fk_gm_user  FOREIGN KEY (user_id)  REFERENCES users(user_id),
+    CONSTRAINT fk_gm_group FOREIGN KEY (group_id) REFERENCES `groups`(group_id)
+) ENGINE=InnoDB;
+
 -- Screen: Group Establishment Request
 CREATE TABLE group_requests (
     request_id     INT AUTO_INCREMENT PRIMARY KEY,
@@ -366,3 +376,7 @@ INSERT INTO media (event_id, uploader_id, file_name, media_type, size_kb, upload
  (500105, 210089, 'lake_cleanup_01.jpg', 'Photo', 2800, DATE_ADD(CURDATE(), INTERVAL -24 DAY)),
  (500105, 210089, 'lake_cleanup_02.jpg', 'Photo', 2650, DATE_ADD(CURDATE(), INTERVAL -24 DAY)),
  (500106, 210088, 'winter_cleanup.jpg', 'Photo', 1900, DATE_ADD(CURDATE(), INTERVAL -49 DAY));
+
+-- Group memberships: every member / leader belongs to the group in users.group_id; Sara also joined a second group of her area.
+INSERT INTO group_members (user_id, group_id) SELECT user_id, group_id FROM users WHERE group_id IS NOT NULL;
+INSERT INTO group_members (user_id, group_id) VALUES (210046, 30215);
