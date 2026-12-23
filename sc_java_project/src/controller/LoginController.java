@@ -40,7 +40,5 @@ public class LoginController {
     public void openSignUp(JFrame from) { Navigator.signUp(from); }   // DEFINED IN: controller/Navigator.java -> Navigator.signUp()
     // CALLED FROM: view/LoginView.java -> LoginView constructor
     public void back(JFrame from) { Navigator.welcome(from); }   // DEFINED IN: controller/Navigator.java -> Navigator.welcome()
-    // CALLED FROM: view/LoginView.java -> LoginView constructor
-    public String help() { return model.demoAccounts(); }   // DEFINED IN: model/LoginModel.java -> LoginModel.demoAccounts()
 }
 

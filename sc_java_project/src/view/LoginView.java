@@ -14,7 +14,7 @@ public class LoginView extends CardFrame {
     private final JTextField txtId = InputKit.field(20, 50, Rules.LOGIN_TYPING);
     private final JPasswordField txtPw = InputKit.password(20, 30);
     private final JButton btnLogin = new JButton("Login"), btnSignUp = new JButton("Sign Up"),
-            btnHelp = new JButton("Help"), btnBack = new JButton("Back");
+            btnBack = new JButton("Back");
     private final JPanel form = new JPanel(new GridLayout(4, 1, 0, 6)), secondary = new JPanel(new GridLayout(1, 3, 10, 0));
 
     public LoginView() {
@@ -30,7 +30,6 @@ public class LoginView extends CardFrame {
         btnLogin.setMaximumSize(new Dimension(350, 42));
         secondary.setMaximumSize(new Dimension(350, 38));
         secondary.add(btnSignUp);
-        secondary.add(btnHelp);
         secondary.add(btnBack);
 
         card.add(lblTitle);
@@ -54,12 +53,6 @@ public class LoginView extends CardFrame {
         txtPw.addActionListener(e -> { if (btnLogin.isEnabled()) doLogin(); });
         btnSignUp.addActionListener(e -> controller.openSignUp(this));   // DEFINED IN: controller/LoginController.java -> LoginController.openSignUp()
         btnBack.addActionListener(e -> controller.back(this));   // DEFINED IN: controller/LoginController.java -> LoginController.back()
-        btnHelp.addActionListener(e -> {
-            JTextArea t = new JTextArea(controller.help());   // DEFINED IN: controller/LoginController.java -> LoginController.help()
-            t.setEditable(false);
-            t.setFont(new Font("Monospaced", Font.PLAIN, 12));
-            JOptionPane.showMessageDialog(this, t, "Help - demo accounts", JOptionPane.INFORMATION_MESSAGE);
-        });
         applyStyle();
         update.run();
     }
@@ -71,7 +64,6 @@ public class LoginView extends CardFrame {
             txtPw.setText("");
             return;
         }
-        JOptionPane.showMessageDialog(this, r.message, "Success", JOptionPane.INFORMATION_MESSAGE);
         controller.openDashboard(this);   // DEFINED IN: controller/LoginController.java -> LoginController.openDashboard()
     }
 

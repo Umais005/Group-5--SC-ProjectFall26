@@ -13,6 +13,10 @@ public class WelcomeController {
     // CALLED FROM: view/WelcomeView.java -> WelcomeView constructor
     public void openSignUp(JFrame from) { Navigator.signUp(from); }   // DEFINED IN: controller/Navigator.java -> Navigator.signUp()
     // CALLED FROM: view/WelcomeView.java -> WelcomeView constructor
-    public void exit(JFrame from) { from.dispose(); }
+    public void exit(JFrame from) {
+        JFrame shown = from instanceof view.BaseFrame ? ((view.BaseFrame) from).shell() : from;   // the window that is really on screen
+        shown.dispose();
+        System.exit(0);
+    }
 }
 

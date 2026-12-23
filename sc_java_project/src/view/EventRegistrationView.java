@@ -49,6 +49,7 @@ public class EventRegistrationView extends FunctionPanel {
         ButtonGroup bg = new ButtonGroup();
         bg.add(rbCard);
         bg.add(rbCash);
+        rbCard.setSelected(true);   // card is the most common way to pay
         GridBagConstraints g = InputKit.gbc();
         int r = 0;
         InputKit.addRow(form, g, r++, "Member [system retrieved]:", txtMember);

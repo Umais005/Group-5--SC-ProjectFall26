@@ -63,6 +63,7 @@ public class SignUpView extends CardFrame {
             String hint = controller.check(txtName.getText(), txtEmail.getText(), txtPhone.getText(),   // DEFINED IN: controller/SignUpController.java -> SignUpController.check()
                     (Area) comboArea.getSelectedItem(), new String(txtPw.getPassword()), new String(txtConfirm.getPassword()),
                     role(), (Group) comboGroup.getSelectedItem(), (String) comboTeam.getSelectedItem());
+            comboArea.setEnabled(SignUpController.needsArea(role()));
             comboGroup.setEnabled(SignUpController.joinsGroup(role()));
             comboTeam.setEnabled(Status.R_TEAM.equals(role()));
             btnCreate.setEnabled(hint == null);

@@ -52,7 +52,7 @@ public final class EventMediaController {
         public static final int MAX_FILES = 10;
         private final UploadMediaModel model = new UploadMediaModel();
         // CALLED FROM: view/UploadMediaView.java -> UploadMediaView constructor
-        public boolean allowed() { return Access.teamMember(Session.current); }
+        public boolean allowed() { return Access.reportingMember(Session.current); }
         // CALLED FROM: view/UploadMediaView.java -> UploadMediaView constructor
         public String blockedMessage() { return "Only Team Members can upload media."; }
         // CALLED FROM: view/UploadMediaView.java -> UploadMediaView constructor

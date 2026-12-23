@@ -122,6 +122,8 @@ public final class Support {
         public static boolean lockedLeader(User u) { return leaderWithGroup(u) && ((GroupLeader) u).group.isLocked(); }
         public static boolean leader(User u) { return u instanceof GroupLeader; }
         /** A Team Member who is not the leader (leaders review reports, they do not write them). */
+        /** Plain Group Member: the only role that registers (leaders and team members take part in every event of their group). */
+        public static boolean plainMember(User u) { return inGroup(u) && !(u instanceof TeamMember); }
         public static boolean reportingMember(User u) { return teamMember(u) && !(u instanceof GroupLeader); }
         public static boolean loggedIn(User u) { return u != null; }
         private Access() { }

@@ -63,12 +63,14 @@ public class EcoDriveFacade {
      */
     // CALLED FROM: model/SignUpModel.java -> SignUpModel.register()
     public User register(String name, String email, String phone, Area area, String password, String roleChoice, Group group, String teamName) {
-        assert name != null && !name.isEmpty() && area != null && password != null : "Sanitised input expected";
+        assert name != null && !name.isEmpty() && (area != null || Status.R_ADMIN.equals(roleChoice)) && password != null : "Sanitised input expected";
         if (!email.isEmpty() && db.emailTaken(email)) throw new IllegalStateException("An account with this email already exists.");   // DEFINED IN: model/DBFacade.java -> DBFacade.emailTaken()
         if (!phone.isEmpty() && db.phoneTaken(phone)) throw new IllegalStateException("An account with this phone number already exists.");   // DEFINED IN: model/DBFacade.java -> DBFacade.phoneTaken()
         boolean joins = Status.R_MEMBER.equals(roleChoice) || Status.R_TEAM.equals(roleChoice);
         if (joins && (group == null || !group.isActive())) throw new IllegalStateException("Choose an active group to join.");
-        User u = Status.R_LEADER.equals(roleChoice)
+        User u = Status.R_ADMIN.equals(roleChoice)
+                ? new SiteAdmin(IdSequence.nextUserID(), name, email, phone, password)
+                : Status.R_LEADER.equals(roleChoice)
                 ? new GroupLeader(IdSequence.nextUserID(), name, email, phone, password, area)
                 : new User(IdSequence.nextUserID(), name, email, phone, Status.R_USER, password, area);
         return db.inTransaction(() -> {   // DEFINED IN: model/DBFacade.java -> DBFacade.inTransaction()

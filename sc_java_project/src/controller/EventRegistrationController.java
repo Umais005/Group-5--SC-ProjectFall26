@@ -21,9 +21,9 @@ public class EventRegistrationController {
 
     public EventRegistrationModel model() { return model; }
     // CALLED FROM: view/EventRegistrationView.java -> EventRegistrationView constructor
-    public boolean allowed() { return Access.inGroup(Session.current); }
+    public boolean allowed() { return Access.plainMember(Session.current); }
     // CALLED FROM: view/EventRegistrationView.java -> EventRegistrationView constructor
-    public String blockedMessage() { return "You must be part of a group to register for its events."; }
+    public String blockedMessage() { return "Only Group Members register for events (leaders and team members take part in every event of their group)."; }
 
     public GroupMember me() { return (GroupMember) Session.current; }
     // CALLED FROM: view/EventRegistrationView.java -> EventRegistrationView constructor

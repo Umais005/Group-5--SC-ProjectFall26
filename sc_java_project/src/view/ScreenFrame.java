@@ -18,8 +18,6 @@ public abstract class ScreenFrame extends BaseFrame {
     private final DashboardController nav = new DashboardController();
     private final JLabel lblHeading = new JLabel(), lblSub = new JLabel();
     private final JPanel sidebar = new JPanel();
-    /** The window that is actually on screen: this frame itself, or the frame whose content this screen was moved into. */
-    private ScreenFrame host = this;
 
     public ScreenFrame(String title, String subtitle) {
         super(title);
@@ -52,21 +50,6 @@ public abstract class ScreenFrame extends BaseFrame {
         main.add(card, BorderLayout.CENTER);
         root.add(main, BorderLayout.CENTER);
         styleFrame();
-    }
-
-    public JFrame shell() { return host; }
-
-    /**
-     * In-place navigation: the content (sidebar + workspace) of another screen is moved into this window,
-     * so the window stays open and no new window appears. The other frame is never shown.
-     */
-    // CALLED FROM: controller/Navigator.java -> Navigator.show()
-    public void adopt(ScreenFrame next) {
-        setTitle(next.getTitle());
-        setContentPane(next.getContentPane());
-        next.host = this;
-        revalidate();
-        repaint();
     }
 
     /** Called by subclasses after they have put their components into the body. */

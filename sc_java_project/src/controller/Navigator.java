@@ -8,6 +8,7 @@ import model.Support.Access;
 import model.Support.Session;
 import model.Users.User;
 import view.MyGroupsView;
+import view.BaseFrame;
 import view.ScreenFrame;
 import view.AddAreaView;
 import view.CreateScheduleView;
@@ -64,10 +65,10 @@ public final class Navigator {
                 fn("Delete Event", "Group Leader with an active group", Access::activeLeader, DeleteEventView::new),
                 fn("Submit Event Report", "Group Leader with an active group", Access::activeLeader, SubmitEventReportView::new)));
         SCREENS.add(new ScreenSpec("Event Registration", "Register for an event of your group and pay the fee",
-                fn("Event Registration", "Group Member", Access::inGroup, EventRegistrationView::new)));
+                fn("Event Registration", "Group Member", Access::plainMember, EventRegistrationView::new)));
         SCREENS.add(new ScreenSpec("Event Media", "Browse and upload the photos and videos of events",
                 fn("View Event Media", "Group members and Site Admin", u -> Access.inGroup(u) || Access.admin(u), ViewEventMediaView::new),
-                fn("Upload Media", "Team Member", Access::teamMember, UploadMediaView::new)));
+                fn("Upload Media", "Team Member", Access::reportingMember, UploadMediaView::new)));
         SCREENS.add(new ScreenSpec("Member Reports", "Write your report on an event or review the reports of your team",
                 fn("Submit Member Report", "Team Member", Access::reportingMember, SubmitMemberReportView::new),
                 fn("Review Member Reports", "Group Leader with an active group", Access::activeLeader, ReviewMemberReportsView::new)));
@@ -94,9 +95,9 @@ public final class Navigator {
     }
     // CALLED FROM: controller/DashboardController.java -> DashboardController.open()
     public static void show(javax.swing.JFrame current, javax.swing.JFrame next) {
-        if (current instanceof ScreenFrame) current = ((ScreenFrame) current).shell();   // the window that is really on screen
-        if (current instanceof ScreenFrame && next instanceof ScreenFrame) {
-            ((ScreenFrame) current).adopt((ScreenFrame) next);   // main screens switch inside the same window
+        if (current instanceof BaseFrame) current = ((BaseFrame) current).shell();   // the window that is really on screen
+        if (current instanceof BaseFrame && next instanceof BaseFrame) {
+            ((BaseFrame) current).adopt((BaseFrame) next);   // every screen switches inside the same window
             return;
         }
         next.setVisible(true);
